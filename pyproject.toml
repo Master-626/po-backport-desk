@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==80.9.0","wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "po-backport-desk"
+version = "0.1.0"
+description = "Review three-way GNU gettext translation backports without rewriting unrelated LTS entries."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{name = "PO Backport Desk contributors"}]
+
+[project.scripts]
+po-backport = "po_backport_desk.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Master-626/po-backport-desk"
+Issues = "https://github.com/Master-626/po-backport-desk/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+po_backport_desk = ["static/*"]

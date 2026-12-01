@@ -1,0 +1,50 @@
+name: Installed product and independent catalog oracle
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.11'}
+          - {os: windows-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with: {python-version: "${{ matrix.python }}"}
+      - run: |
+          python -m pip install --require-hashes -r requirements-build.lock -r requirements-qa.lock
+          python -m build --wheel --no-isolation
+          python -m pip install --no-deps --no-index --find-links dist po-backport-desk==0.1.0
+          po-backport --version
+          python -m unittest discover -s tests -v
+          python examples/verify_handoff.py
+      - name: GNU gettext independent compiler
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y gettext
+          python scripts/oracle_gnu.py
+      - name: Exercise review, refresh and both downloads in Chromium
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.63.0
+          npx playwright-core install --with-deps chromium
+          po-backport -w "$RUNNER_TEMP/demo" demo
+          po-backport -w "$RUNNER_TEMP/demo" serve --port 18775 > "$RUNNER_TEMP/workbench.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:18775/ >/dev/null && break; sleep 1; done
+          node scripts/browser.cjs http://127.0.0.1:18775 "$RUNNER_TEMP/po-evidence"

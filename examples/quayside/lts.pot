@@ -1,0 +1,53 @@
+# Quayside • demonstration catalog
+msgid ""
+msgstr ""
+"Project-Id-Version: Quayside 2.4\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-01-07 12:00+0000\n"
+"Last-Translator: Demo reviewer <demo@example.invalid>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgctxt "checkout"
+msgid "Print receipt"
+msgstr ""
+
+msgctxt "file-menu"
+msgid "Open"
+msgstr ""
+
+#. Keep the LTS wording here.
+msgctxt "gate-status"
+msgid "Open"
+msgstr ""
+
+#, c-format
+msgctxt "cargo"
+msgid "%d parcel"
+msgid_plural "%d parcels"
+msgstr[0] ""
+msgstr[1] ""
+
+msgctxt "dispatch"
+msgid "Dispatch now"
+msgstr ""
+
+msgctxt "boarding"
+msgid "Pier number"
+msgstr ""
+
+msgctxt "boarding"
+msgid "Check manifest"
+msgstr ""
+
+msgctxt "timetable"
+msgid "Last sailing"
+msgstr ""
+
+msgctxt "operator"
+msgid "Legacy berth"
+msgstr ""

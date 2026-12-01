@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.mo
+.venv/
+dist/
+build/
+local-desk/
+node_modules/
+.env*

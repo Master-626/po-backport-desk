@@ -1,0 +1,34 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.502
+The French demo aligns a common base with the current upstream and long-term support catalogs.
+
+2
+00:00:04.502 --> 00:00:12.004
+Both branches revised “Dispatch now”. Read all three translations before choosing what belongs in the stable release.
+
+3
+00:00:12.004 --> 00:00:15.213
+Keep the target edit for the dispatch action. This saves a review decision without changing the input catalogs.
+
+4
+00:00:15.213 --> 00:00:20.951
+For “Print receipt”, the target still matches the base. Bring the updated French translation into the stable branch.
+
+5
+00:00:20.951 --> 00:00:24.968
+The upstream change for “Pier number” is fuzzy. It remains visible for comparison but cannot be applied from the proof desk.
+
+6
+00:00:24.968 --> 00:00:27.746
+Reopen the same workspace in the browser. The two decisions persist across a page reload.
+
+7
+00:00:27.746 --> 00:00:34.766
+Export the reviewed catalog and its report under a named handoff.
+
+8
+00:00:34.766 --> 00:00:38.247
+The exported PO combines the chosen upstream receipt translation with the protected stable-branch dispatch wording.
+

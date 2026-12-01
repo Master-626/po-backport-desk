@@ -1,0 +1,3 @@
+# Trust boundary
+
+The workbench is for a single maintainer on a trusted local computer. Inputs are not executed. The desk stores translations and comments in plain files. Restrict filesystem access, keep backups of the whole stopped workspace and use neutral synthetic inputs in bug reports. The loopback request token is a browser CSRF guard, not an identity provider. Do not tunnel, reverse-proxy or host the service for untrusted users. Do not treat the local ledger or a SHA-256 digest as a signature. The application does not certify translation quality or provenance. Reports contain message identifiers and context; treat them as source material.

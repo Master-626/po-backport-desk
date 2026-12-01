@@ -1,0 +1,60 @@
+# Quayside • demonstration catalog
+msgid ""
+msgstr ""
+"Project-Id-Version: Quayside 2.4\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-01-07 12:00+0000\n"
+"Last-Translator: Demo reviewer <demo@example.invalid>\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgctxt "checkout"
+msgid "Print receipt"
+msgstr "Imprimer le reçu"
+
+msgctxt "file-menu"
+msgid "Open"
+msgstr "Ouvrir"
+
+#. Keep the LTS wording here.
+msgctxt "gate-status"
+msgid "Open"
+msgstr "Accès ouvert"
+
+#, c-format
+msgctxt "cargo"
+msgid "%d parcel"
+msgid_plural "%d parcels"
+msgstr[0] "%d colis"
+msgstr[1] "%d colis"
+
+msgctxt "dispatch"
+msgid "Dispatch now"
+msgstr "Valider le départ"
+
+msgctxt "boarding"
+msgid "Pier number"
+msgstr "Numéro de quai"
+
+msgctxt "boarding"
+msgid "Check manifest"
+msgstr "Vérifier le manifeste"
+
+msgctxt "timetable"
+msgid "Last sailing"
+msgstr "Dernier départ"
+
+msgctxt "history"
+msgid "Archive ticket"
+msgstr "Archiver le billet"
+
+msgctxt "operator"
+msgid "Legacy berth"
+msgstr "Poste historique"
+
+#~ msgid "Retired terminal"
+#~ msgstr "Ancien terminal"
