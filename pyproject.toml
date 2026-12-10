@@ -24,3 +24,18 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 po_backport_desk = ["static/*"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+# Keep the existing compact statement style; do not reformat the application
+# merely to add lint. All other selected correctness/import checks stay active.
+ignore = ["E701", "E702"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-config --strict-markers"
