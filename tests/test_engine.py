@@ -3,6 +3,7 @@ import hashlib
 import json
 import unittest
 
+import _support  # noqa: F401 - enable clean-checkout imports for unittest
 from po_backport_desk.engine import EngineError, analyze, apply, seed_from_pot
 from po_backport_desk.fixtures import catalogs
 
