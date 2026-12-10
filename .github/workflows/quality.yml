@@ -1,0 +1,28 @@
+name: Lint and unit tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with: {python-version: "${{ matrix.python }}"}
+      - name: Install development checks
+        run: python -m pip install ruff==0.14.10 pytest==9.0.2
+      - name: Lint all Python files
+        run: ruff check .
+      - name: Run unittest-compatible tests with pytest
+        run: python -m pytest

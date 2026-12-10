@@ -3,14 +3,15 @@ import gettext
 import itertools
 import unittest
 
+import _support  # noqa: F401 - enable clean-checkout imports for unittest
 from po_backport_desk._catalog import parse
 from po_backport_desk._plural import PluralError, evaluate, parse_rule
-from po_backport_desk.engine import EngineError, analyze, apply, seed_from_pot
-from test_engine import HEADER, decisions, one, plural
+from po_backport_desk.engine import EngineError, analyze, seed_from_pot
+from test_engine import HEADER, one, plural
 
 
 class CatalogSyntax(unittest.TestCase):
-    def fail(self, raw, code):
+    def assert_rejected(self, raw, code):
         with self.assertRaises(EngineError) as err:
             parse(raw, "test")
         self.assertEqual(err.exception.code, code, err.exception.to_dict())
@@ -36,10 +37,10 @@ class CatalogSyntax(unittest.TestCase):
                            (b'msgid "x"\nmsgstr "unterminated',"invalid_literal"),
                            (b'msgid "x"\nmsgstr "\0"',"invalid_literal"),
                            (b'msgctxt "\\004"\nmsgid "key"\nmsgstr "x"',"invalid_identity"),
-                           (b'domain "another-domain"\n',"unsupported_syntax"),
-                           (b'"stray"\n',"orphan_literal")):
+                           (b'domain "another-domain"\n',"unsupported_syntax")):
             with self.subTest(tail=tail):
-                self.fail(HEADER + tail, code)
+                self.assert_rejected(HEADER + tail, code)
+        self.assert_rejected(b'"stray"\n' + HEADER, "orphan_literal")
 
     def test_reject_duplicate_and_malformed_messages(self):
         for tail, code in ((b'msgid "x"\nmsgstr ""\nmsgid "x"\nmsgstr "other"', "duplicate_entry"),
@@ -51,16 +52,16 @@ class CatalogSyntax(unittest.TestCase):
                            (b'msgid "x"\nmsgid_plural ""\nmsgstr[0] ""',"invalid_plural"),
                            (b'msgid "x"\nmsgid_plural "y"\nmsgstr[0] ""\nmsgstr[2] ""',"invalid_entry"),
                            (b'msgid "x"\nmsgid_plural "y"\nmsgstr[0] ""',"invalid_plural_arity")):
-            self.fail(HEADER + tail, code)
+            self.assert_rejected(HEADER + tail, code)
 
     def test_headers_require_translated_locale_utf8_and_consistent_metadata(self):
-        self.fail(b'msgid "x"\nmsgstr "y"',"missing_header")
-        self.fail(HEADER.replace(b"Language: fr",b"Language: "), "missing_locale")
-        self.fail(HEADER.replace(b"Language: fr",b"Language: LANGUAGE"),"missing_locale")
-        self.fail(HEADER.replace(b"Language: fr",b"bad header"),"invalid_header")
-        self.fail(HEADER.replace(b"Language: fr",b"Language: fr\\nLANGUAGE: de"),"invalid_header")
-        self.fail(HEADER.replace(b"charset=UTF-8",b"charset=windows-1252"),"unsupported_charset")
-        self.fail(HEADER.replace(b"charset=UTF-8",b"charset="),"unsupported_charset")
+        self.assert_rejected(b'msgid "x"\nmsgstr "y"',"missing_header")
+        self.assert_rejected(HEADER.replace(b"Language: fr",b"Language: "), "missing_locale")
+        self.assert_rejected(HEADER.replace(b"Language: fr",b"Language: LANGUAGE"),"missing_locale")
+        self.assert_rejected(HEADER.replace(b"Language: fr",b"bad header"),"invalid_header")
+        self.assert_rejected(HEADER.replace(b"Language: fr",b"Language: fr\\nLANGUAGE: de"),"invalid_header")
+        self.assert_rejected(HEADER.replace(b"charset=UTF-8",b"charset=windows-1252"),"unsupported_charset")
+        self.assert_rejected(HEADER.replace(b"charset=UTF-8",b"charset="),"unsupported_charset")
 
     def test_locale_and_full_rule_comparison_are_conservative(self):
         for outside, code in ((HEADER.replace(b"Language: fr",b"Language: uk"),"incompatible_locale"),
