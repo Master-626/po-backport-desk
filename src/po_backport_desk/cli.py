@@ -33,6 +33,7 @@ def main(argv=None):
     s=sub.add_parser("review",help="Get the review fingerprint and searchable entry IDs.")
     s.add_argument("--status",choices=["candidate","conflict","unchanged","target_only","blocked","out_of_scope"])
     s.add_argument("--query",default="")
+    s.add_argument("--undecided",action="store_true",help="Show entries with no explicit saved choice; combines with status/query filters.")
     s=sub.add_parser("decide",help="Record one explicit decision against the reviewed snapshot.")
     for v in ("review_id","entry_id"):s.add_argument(v)
     s.add_argument("action",choices=["skip","take_upstream"])
@@ -73,6 +74,7 @@ def main(argv=None):
                 r=state["report"]
                 out={**r,"choices":state["choices"],"exports":state["exports"],
                      "entries":[e for e in r["entries"] if (not a.status or e["status"]==a.status) and
+                                (not a.undecided or e["id"] not in state["choices"]) and
                                 a.query.casefold() in (str(e["context"] or "")+" "+e["msgid"]).casefold()]}
             elif a.cmd in ("decide","decisions"):
                 doc={"review_id":a.review_id,"choices":{a.entry_id:a.action}} if a.cmd=="decide" else json.loads(read(a.file))

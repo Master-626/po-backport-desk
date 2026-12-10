@@ -14,7 +14,10 @@ from ._catalog import EngineError, parse
 STATUSES = ("candidate", "conflict", "unchanged", "target_only", "blocked", "out_of_scope")
 _PROTOCOL = "po-backport-desk/1"
 _SEED_FIELD = "X-PO-Backport-Seed-SHA256"
-_SEED_RE = re.compile(rb'X-PO-Backport-Seed-SHA256: ([0-9a-f]{64})\\n')
+_SEED_RE = re.compile(
+    rb'(?:\A|[\r\n])[ \t]*"X-PO-Backport-Seed-SHA256: ([0-9a-f]{64})\\n"'
+    rb'[ \t]*(?=[\r\n]|\Z)'
+)
 _ZERO = b"0" * 64
 
 
@@ -52,8 +55,13 @@ def _splice(data, edits):
 
 def _seed_slot(target):
     field = target.header.forms[0]
-    matches = list(_SEED_RE.finditer(target.raw, field.start, field.end))
-    return matches[0].span(1) if len(matches) == 1 else None
+    # Marker-shaped source strings must never participate in seed recognition.
+    header_bytes = target.raw[field.start:field.end]
+    matches = list(_SEED_RE.finditer(header_bytes))
+    if len(matches) != 1:
+        return None
+    start, end = matches[0].span(1)
+    return field.start + start, field.start + end
 
 
 def _pristine_seed(target):
@@ -201,7 +209,11 @@ def seed_from_pot(pot, language_po):
         raise EngineError("missing_plural_rule", "The locale reference needs a plural rule to seed plural entries.")
     header = template.header.forms[0]
     nl = header.newline or b"\n"
-    original = template.header.values[0].splitlines()
+    # Preserve Unicode/control characters inside values, retaining the existing
+    # normalization of CR, LF and CRLF metadata separators.
+    original = re.split(r"\r\n|\r|\n", template.header.values[0])
+    if original[-1] == "":
+        original.pop()
     replace = {"language": ("Language", locale.locale), "content-type": ("Content-Type", "text/plain; charset=UTF-8")}
     if locale.rule:
         replace["plural-forms"] = ("Plural-Forms", locale.metadata["plural-forms"])
