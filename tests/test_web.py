@@ -8,6 +8,7 @@ import tempfile
 import threading
 import unittest
 
+import _support  # noqa: F401 - enable clean-checkout imports for unittest
 from po_backport_desk.fixtures import catalogs
 from po_backport_desk.web import make_server
 
@@ -43,7 +44,8 @@ class WebTests(unittest.TestCase):
 
     def create(self,seed=False):
         c=catalogs()
-        catalog=lambda x:base64.b64encode(c[x]).decode()
+        def catalog(key):
+            return base64.b64encode(c[key]).decode()
         return self.post("create",{"base":catalog("base"),"upstream":catalog("upstream"),
                   "target":catalog("lts" if seed else "target"),"scope":None if seed else catalog("lts"),"seed":seed})
 

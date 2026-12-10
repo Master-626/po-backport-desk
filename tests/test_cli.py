@@ -1,5 +1,12 @@
-import hashlib,json,subprocess,sys,tempfile,unittest
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path
+
+from _support import child_env
 
 
 class InstalledCLI(unittest.TestCase):
@@ -8,7 +15,7 @@ class InstalledCLI(unittest.TestCase):
         self.base=Path(self.tmp.name);self.desk=self.base/"review"
 
     def call(self,*args,ok=True):
-        proc=subprocess.run([sys.executable,"-m","po_backport_desk","-w",str(self.desk),*map(str,args)],capture_output=True,timeout=30)
+        proc=subprocess.run([sys.executable,"-m","po_backport_desk","-w",str(self.desk),*map(str,args)],capture_output=True,timeout=30,env=child_env())
         self.assertEqual(proc.returncode,0 if ok else 2,(proc.stdout,proc.stderr))
         return json.loads(proc.stdout if ok else proc.stderr)
 
@@ -49,5 +56,41 @@ class InstalledCLI(unittest.TestCase):
         self.call("init",work/"base.po",work/"upstream.po",target,"--scope",work/"lts.pot")
         self.assertTrue(self.call("review")["entries"])
         self.assertEqual({f:f.read_bytes() for f in work.iterdir()}, files)
+
+    def test_undecided_initial_review_matches_unfiltered_report(self):
+        self.call("demo")
+        self.assertEqual(self.call("review", "--undecided"), self.call("review"))
+
+    def test_undecided_excludes_explicit_skip_and_take_without_writing(self):
+        rev = self.call("demo")["review_id"]
+        report = self.call("review")
+        candidates = [row for row in report["entries"] if row["status"] == "candidate"]
+        blocked = next(row for row in report["entries"] if row["status"] == "blocked")
+        choices = {candidates[0]["id"]: "take_upstream", candidates[1]["id"]: "skip", blocked["id"]: "skip"}
+        for identifier, action in choices.items():
+            self.call("decide", rev, identifier, action)
+        before = {p.relative_to(self.desk): p.read_bytes() for p in self.desk.rglob("*") if p.is_file()}
+        filtered = self.call("review", "--undecided")
+        self.assertEqual(filtered["entries"], [row for row in report["entries"] if row["id"] not in choices])
+        self.assertEqual(filtered["choices"], choices)
+        self.assertEqual(filtered["counts"], report["counts"])
+        self.assertEqual(filtered["review_id"], rev)
+        self.assertEqual({p.relative_to(self.desk): p.read_bytes() for p in self.desk.rglob("*") if p.is_file()}, before)
+        self.assertEqual(self.call("review")["entries"], report["entries"])
+
+    def test_undecided_combines_status_and_case_insensitive_query(self):
+        rev = self.call("demo")["review_id"]
+        filtered = self.call("review", "--undecided", "--status", "conflict", "--query", "DISPATCH")
+        self.assertEqual(len(filtered["entries"]), 1)
+        conflict = filtered["entries"][0]
+        self.assertEqual(conflict["msgid"], "Dispatch now")
+        self.call("decide", rev, conflict["id"], "skip")
+        self.assertEqual(self.call("review", "--undecided", "--status", "conflict", "--query", "dispatch")["entries"], [])
+        self.assertEqual(self.call("review", "--status", "conflict")["entries"], [conflict])
+
+    def test_undecided_requires_an_initialized_workspace(self):
+        error = self.call("review", "--undecided", ok=False)
+        self.assertEqual(error["error"], "ValueError")
+        self.assertFalse((self.desk / "project").exists())
 
 if __name__=="__main__":unittest.main()

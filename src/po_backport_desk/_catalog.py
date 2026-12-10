@@ -102,7 +102,9 @@ def _literal(s, error):
 
 def _header_map(value, error):
     result = {}
-    for line in value.splitlines():
+    # Preserve support for ASCII line endings without treating other control
+    # characters or Unicode separators inside a value as metadata boundaries.
+    for line in re.split(r"\r\n|\r|\n", value):
         if not line.strip():
             continue
         if ":" not in line:
@@ -187,8 +189,9 @@ def parse(data, source="catalog", template=False):
         s = raw.strip(b" \t")
         offset = m.start() + len(raw) - len(raw.lstrip(b" \t"))
         if not s:
-            finish()
-            # Pending fuzzy flags stay conservative across physical blank lines.
+            # PO whitespace may separate directives or continuation strings.
+            # The next entry/comment or EOF, rather than a blank, ends an entry.
+            # Pending fuzzy flags also stay conservative across blank lines.
             continue
         if s.startswith(b"#"):
             finish()

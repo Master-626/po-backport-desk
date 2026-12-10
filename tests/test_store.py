@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 
+from _support import child_env
 from po_backport_desk.fixtures import catalogs
 from po_backport_desk.store import Desk, StoreError
 
@@ -34,7 +35,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(cm.exception.code,expected)
 
     def child(self,s):
-        p=subprocess.run([sys.executable,"-c",s,str(self.root)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20)
+        p=subprocess.run([sys.executable,"-c",s,str(self.root)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20,env=child_env())
         return p
 
     def test_create_is_immutable_and_files_are_byte_exact(self):
