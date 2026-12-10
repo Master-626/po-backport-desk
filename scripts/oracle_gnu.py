@@ -1,5 +1,7 @@
 """Compile the on-disk exported PO using actual GNU msgfmt, and query context/plural keys."""
-import gettext,tempfile,subprocess
+import gettext
+import tempfile
+import subprocess
 from pathlib import Path
 from po_backport_desk.fixtures import catalogs
 from po_backport_desk.store import Desk
